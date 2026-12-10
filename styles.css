@@ -885,7 +885,7 @@ body {
 
 /* Countdown: lining, tabular digits so English never jitters or sits at uneven heights */
 .cd-num {
-  font-family: 'Inter', 'Hind Siliguri', sans-serif;
+  font-family: 'Hind Siliguri', sans-serif;
   font-variant-numeric: lining-nums tabular-nums;
   font-feature-settings: 'lnum' 1, 'tnum' 1;
   font-size: 1.5rem;
