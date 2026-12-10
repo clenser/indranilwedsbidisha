@@ -881,3 +881,65 @@ body {
     padding-top: 54px;
   }
 }
+
+
+/* Countdown: lining, tabular digits so English never jitters or sits at uneven heights */
+.cd-num {
+  font-family: 'Inter', 'Hind Siliguri', sans-serif;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-feature-settings: 'lnum' 1, 'tnum' 1;
+  font-size: 1.5rem;
+  font-weight: 700;
+  height: 2rem;
+  line-height: 2rem;
+  color: var(--accent-gold-bright);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.cd-num.font-bn {
+  font-family: 'Noto Serif Bengali', 'Hind Siliguri', serif;
+  font-size: 1.35rem;
+}
+.cd-num.tick { animation: cdTick 0.32s ease-out; }
+@keyframes cdTick {
+  0% { transform: translateY(-35%); opacity: 0.2; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+.cd-label { min-height: 1.1rem; line-height: 1.1rem; white-space: nowrap; }
+
+/* Gate language toggle */
+.gate-lang-btn { position: absolute; top: 62px; right: 22px; z-index: 8; }
+
+/* Scroll progress */
+#scrollProgress {
+  position: fixed; top: 0; left: 0; height: 3px; width: 100%;
+  transform-origin: left center; transform: scaleX(0);
+  background: linear-gradient(90deg, #d4a644, #fae29c, #c4912c);
+  z-index: 70; pointer-events: none;
+}
+
+/* Event card extras */
+.event-cal-btn {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 11px; font-weight: 600; cursor: pointer;
+  padding: 4px 10px; border-radius: 999px;
+  border: 1px solid var(--border-gold); color: var(--accent-gold-bright);
+  background: rgba(253,246,233,0.05); transition: all .2s ease;
+}
+.event-cal-btn:hover { background: rgba(250,224,148,0.18); border-color: var(--accent-gold-bright); }
+
+/* Desktop polish */
+@media (min-width: 900px) {
+  .gate-lang-btn { top: 28px; right: 32px; }
+  .mobile-shell { font-size: 1.05rem; }
+  .heritage-card { transition: transform .25s ease, box-shadow .25s ease, border-color .3s ease; }
+  .heritage-card:hover { border-color: var(--accent-gold-bright); }
+  .hero-right-col .cd-num { font-size: 2rem; height: 2.5rem; line-height: 2.5rem; }
+  .hero-right-col .cd-num.font-bn { font-size: 1.75rem; }
+  .bottom-nav { max-width: 520px; }
+  #sec-events, #sec-venue { padding-left: 24px; padding-right: 24px; }
+}
+@media (hover: hover) { .btn-gold:hover { filter: brightness(1.08); transform: translateY(-1px); } .btn-outline-gold:hover { background: rgba(250,224,148,0.16); } }
+@media (prefers-reduced-motion: reduce) { .cd-num.tick { animation: none; } }
+
+.date-monolith, .font-serif-en { font-variant-numeric: lining-nums; font-feature-settings: "lnum" 1; }

@@ -155,6 +155,7 @@
   };
 
   let lang = 'bn';
+  try { const saved = localStorage.getItem('ib_lang'); if (saved === 'en' || saved === 'bn') lang = saved; } catch (e) {}
   let diyaLit = false;
   let selectedBlessing = BLESSING_PRESETS[0].id;
   let blessingCount = parseInt(localStorage.getItem('ib_blessing_count') || '108', 10);
@@ -777,21 +778,20 @@
         }
       }
     });
-    const bnOpt = document.getElementById('langBnOpt');
-    const enOpt = document.getElementById('langEnOpt');
-    if (bnOpt && enOpt) {
-      bnOpt.style.color = lang === 'bn' ? 'var(--accent-gold-bright)' : 'var(--text-muted)';
-      bnOpt.style.opacity = lang === 'bn' ? '1' : '0.65';
-      bnOpt.style.fontWeight = lang === 'bn' ? '700' : '500';
-      enOpt.style.color = lang === 'en' ? 'var(--accent-gold-bright)' : 'var(--text-muted)';
-      enOpt.style.opacity = lang === 'en' ? '1' : '0.65';
-      enOpt.style.fontWeight = lang === 'en' ? '700' : '500';
-    }
+    document.documentElement.lang = lang;
+    document.querySelectorAll('.lang-bn-opt').forEach((o) => {
+      o.style.color = lang === 'bn' ? 'var(--accent-gold-bright)' : 'var(--text-muted)';
+      o.style.opacity = lang === 'bn' ? '1' : '0.65';
+      o.style.fontWeight = lang === 'bn' ? '700' : '500';
+    });
+    document.querySelectorAll('.lang-en-opt').forEach((o) => {
+      o.style.color = lang === 'en' ? 'var(--accent-gold-bright)' : 'var(--text-muted)';
+      o.style.opacity = lang === 'en' ? '1' : '0.65';
+      o.style.fontWeight = lang === 'en' ? '700' : '500';
+    });
     ['cdDays', 'cdHours', 'cdMins', 'cdSecs'].forEach((id) => {
       const cdEl = document.getElementById(id);
-      if (!cdEl) return;
-      cdEl.classList.toggle('font-bn', lang === 'bn');
-      cdEl.classList.toggle('font-serif-en', lang === 'en');
+      if (cdEl) cdEl.classList.toggle('font-bn', lang === 'bn');
     });
     const diyaLabel = document.getElementById('diyaStatusLabel');
     if (diyaLabel) diyaLabel.textContent = diyaLit ? dict.diyaLitText : dict.diyaPrompt;
@@ -853,6 +853,7 @@
                 <span>${dict.ritualsToggle}</span>
                 <svg class="w-3.5 h-3.5 event-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
               </button>
+              <button type="button" class="event-cal-btn mt-2 ${lang === 'bn' ? 'font-bn' : ''}" data-event-cal="${ev.id}">📅 ${dict.saveCalendar}</button>
             </div>
           </div>
 
@@ -880,6 +881,10 @@
       });
     });
 
+    container.querySelectorAll('[data-event-cal]').forEach((btn) => {
+      btn.addEventListener('click', () => downloadICS(btn.getAttribute('data-event-cal')));
+    });
+
     attachGlareHandlers();
   }
 
@@ -898,37 +903,49 @@
       const s2 = String(n).padStart(2, '0');
       return lang === 'bn' ? s2.replace(/[0-9]/g, (c) => '০১২৩৪৫৬৭৮৯'[c]) : s2;
     };
-    document.getElementById('cdDays').textContent = fmt(d);
-    document.getElementById('cdHours').textContent = fmt(h);
-    document.getElementById('cdMins').textContent = fmt(m);
-    document.getElementById('cdSecs').textContent = fmt(s);
+    [['cdDays', d], ['cdHours', h], ['cdMins', m], ['cdSecs', s]].forEach(([id, val]) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const txt = fmt(val);
+      if (el.textContent !== txt) {
+        el.textContent = txt;
+        if (id === 'cdSecs' || id === 'cdMins') {
+          el.classList.remove('tick');
+          void el.offsetWidth;
+          el.classList.add('tick');
+        }
+      }
+    });
   }
 
   /* ========================
      ICS CALENDAR & WHATSAPP SHARE
   ======================== */
-  function downloadICS() {
-    const ics = [
-      'BEGIN:VCALENDAR',
-      'VERSION:2.0',
-      'PRODID:-//ShubhoBibaho//IndranilBidisha//EN',
+  function downloadICS(only) {
+    const ev1 = [
       'BEGIN:VEVENT',
       'DTSTART;VALUE=DATE:20270126',
       'DTEND;VALUE=DATE:20270127',
       'SUMMARY:Shubho Bibaho: Indranil & Bidisha',
       'DESCRIPTION:Bengali Wedding of Indranil & Bidisha. Reception on 28 January 2027. Location: ' + MAPS_URL,
       'LOCATION:' + MAPS_URL,
-      'END:VEVENT',
+      'END:VEVENT'
+    ];
+    const ev2 = [
       'BEGIN:VEVENT',
       'DTSTART;VALUE=DATE:20270128',
       'DTEND;VALUE=DATE:20270129',
       'SUMMARY:Wedding Reception (Bou Bhaat): Indranil & Bidisha',
       'DESCRIPTION:Wedding Reception of Indranil & Bidisha. Location: ' + MAPS_URL,
       'LOCATION:' + MAPS_URL,
-      'END:VEVENT',
-      'END:VCALENDAR'
-    ].join('\r\n');
+      'END:VEVENT'
+    ];
+    const body = only === 'bibaho' ? ev1 : only === 'reception' ? ev2 : ev1.concat(ev2);
+    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ShubhoBibaho//IndranilBidisha//EN'].concat(body, ['END:VCALENDAR']).join('\r\n');
+    saveIcs(ics);
+  }
 
+  function saveIcs(ics) {
     const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -974,10 +991,30 @@
   document.getElementById('openInviteBtnText').addEventListener('click', openGate);
   document.getElementById('replayIntroBtn').addEventListener('click', replayGate);
 
-  document.getElementById('langToggleBtn').addEventListener('click', () => {
-    lang = lang === 'en' ? 'bn' : 'en';
-    renderLanguage();
-    updateCountdown();
+  document.querySelectorAll('.lang-toggle').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      lang = lang === 'en' ? 'bn' : 'en';
+      try { localStorage.setItem('ib_lang', lang); } catch (err) {}
+      renderLanguage();
+      updateCountdown();
+    });
+  });
+
+  // Scroll progress bar
+  const progressEl = document.getElementById('scrollProgress');
+  if (progressEl) {
+    const onScrollProgress = () => {
+      const max = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+      progressEl.style.transform = 'scaleX(' + Math.min(1, (window.scrollY || 0) / max).toFixed(4) + ')';
+    };
+    window.addEventListener('scroll', onScrollProgress, { passive: true });
+    onScrollProgress();
+  }
+
+  // Keyboard: Enter/Space/arrow opens the gate
+  document.addEventListener('keydown', (e) => {
+    if (!gateOpenState && (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'Escape')) openGate();
   });
 
   document.getElementById('soundToggleBtn').addEventListener('click', () => {

@@ -26,6 +26,8 @@
   <!-- Authentic Bengali Wedding Theme Music -->
   <audio id="weddingMusic" loop preload="auto" src="./assets/wedding_theme.mp3"></audio>
 
+  <div id="scrollProgress" aria-hidden="true"></div>
+
   <!-- Toast notification (copy/calendar only) -->
   <div id="toast" role="status" aria-live="polite"></div>
 
@@ -141,6 +143,12 @@
         <circle cx="100" cy="100" r="56" stroke="#fae094" stroke-width="0.7"/>
       </svg>
 
+      <button id="langToggleGateBtn" type="button" class="lang-toggle gate-lang-btn btn-outline-gold px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 cursor-pointer" title="Switch Language / ভাষা বদলান" aria-label="Switch language">
+        <span class="lang-bn-opt font-bn font-bold">বাংলা</span>
+        <span class="opacity-40">/</span>
+        <span class="lang-en-opt">EN</span>
+      </button>
+
       <div class="gate-center flex flex-col items-center pt-6">
         <!-- Embossed Gold Shola Topor & Mukut Royal Crest -->
         <svg class="gate-intro-item w-16 h-12 mb-1.5 drop-shadow-lg" viewBox="0 0 96 64" fill="none" aria-hidden="true">
@@ -234,10 +242,10 @@
       <span class="font-bn text-base font-bold tracking-wide" style="color: var(--accent-gold-bright);" data-i18n="topBrand">ইন্দ্রনীল ও বিদিশা</span>
 
       <div class="flex items-center gap-2">
-        <button id="langToggleBtn" type="button" class="btn-outline-gold px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 cursor-pointer" title="Switch Language">
-          <span id="langBnOpt" class="font-bn font-bold" style="color: var(--accent-gold-bright);">বাংলা</span>
+        <button id="langToggleBtn" type="button" class="lang-toggle btn-outline-gold px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 cursor-pointer" title="Switch Language">
+          <span class="lang-bn-opt font-bn font-bold" style="color: var(--accent-gold-bright);">বাংলা</span>
           <span class="opacity-40">/</span>
-          <span id="langEnOpt" class="opacity-65">EN</span>
+          <span class="lang-en-opt opacity-65">EN</span>
         </button>
 
         <button id="soundToggleBtn" type="button" class="btn-outline-gold px-2.5 h-8 rounded-full flex items-center justify-center gap-1.5 cursor-pointer" aria-label="Toggle Bengali wedding music" title="Bengali Wedding Music">
@@ -361,20 +369,20 @@
 
               <div class="grid grid-cols-4 gap-2 mt-4">
                 <div class="rounded-xl py-2.5 px-1 border" style="background: var(--bg-surface); border-color: var(--border-gold);">
-                  <div id="cdDays" class="font-serif-en text-2xl font-bold tabular-nums leading-tight" style="color: var(--accent-gold-bright);">--</div>
-                  <div class="text-[10px] uppercase tracking-wider mt-0.5" style="color: var(--text-muted);" data-i18n="days">Days</div>
+                  <div id="cdDays" class="cd-num" style="color: var(--accent-gold-bright);">--</div>
+                  <div class="cd-label text-[10px] uppercase tracking-wider mt-0.5" style="color: var(--text-muted);" data-i18n="days">Days</div>
                 </div>
                 <div class="rounded-xl py-2.5 px-1 border" style="background: var(--bg-surface); border-color: var(--border-gold);">
-                  <div id="cdHours" class="font-serif-en text-2xl font-bold tabular-nums leading-tight" style="color: var(--accent-gold-bright);">--</div>
-                  <div class="text-[10px] uppercase tracking-wider mt-0.5" style="color: var(--text-muted);" data-i18n="hours">Hours</div>
+                  <div id="cdHours" class="cd-num" style="color: var(--accent-gold-bright);">--</div>
+                  <div class="cd-label text-[10px] uppercase tracking-wider mt-0.5" style="color: var(--text-muted);" data-i18n="hours">Hours</div>
                 </div>
                 <div class="rounded-xl py-2.5 px-1 border" style="background: var(--bg-surface); border-color: var(--border-gold);">
-                  <div id="cdMins" class="font-serif-en text-2xl font-bold tabular-nums leading-tight" style="color: var(--accent-gold-bright);">--</div>
-                  <div class="text-[10px] uppercase tracking-wider mt-0.5" style="color: var(--text-muted);" data-i18n="mins">Mins</div>
+                  <div id="cdMins" class="cd-num" style="color: var(--accent-gold-bright);">--</div>
+                  <div class="cd-label text-[10px] uppercase tracking-wider mt-0.5" style="color: var(--text-muted);" data-i18n="mins">Mins</div>
                 </div>
                 <div class="rounded-xl py-2.5 px-1 border" style="background: var(--bg-surface); border-color: var(--border-gold);">
-                  <div id="cdSecs" class="font-serif-en text-2xl font-bold tabular-nums leading-tight" style="color: var(--accent-gold-bright);">--</div>
-                  <div class="text-[10px] uppercase tracking-wider mt-0.5" style="color: var(--text-muted);" data-i18n="secs">Secs</div>
+                  <div id="cdSecs" class="cd-num" style="color: var(--accent-gold-bright);">--</div>
+                  <div class="cd-label text-[10px] uppercase tracking-wider mt-0.5" style="color: var(--text-muted);" data-i18n="secs">Secs</div>
                 </div>
               </div>
 
