@@ -668,15 +668,15 @@
     burstCelebration();
 
     if (hasGSAP) {
-      gsap.killTweensOf(['.paan-leaf-left', '.paan-leaf-right']);
+      gsap.killTweensOf(['.paan-leaf-left', '.paan-leaf-right', '.gate-center']);
       const tl = gsap.timeline({
         onComplete: () => gate.classList.add('is-hidden')
       });
       tl.to('.paan-leaf-left', { x: -105, rotation: -45, opacity: 0, duration: 0.85, ease: 'back.in(1.4)' }, 0)
         .to('.paan-leaf-right', { x: 105, rotation: 45, opacity: 0, duration: 0.85, ease: 'back.in(1.4)' }, 0)
         .to('.gate-center', { scale: 1.08, opacity: 0, duration: 0.6, ease: 'power2.in' }, 0.12)
-        .to('.curtain-left', { xPercent: -105, duration: 1.15, ease: 'power4.inOut' }, 0.22)
-        .to('.curtain-right', { xPercent: 105, duration: 1.15, ease: 'power4.inOut' }, 0.22)
+        .to('.curtain-left', { rotationY: -112, transformPerspective: 1100, transformOrigin: 'left center', duration: 1.25, ease: 'power3.inOut' }, 0.22)
+        .to('.curtain-right', { rotationY: 112, transformPerspective: 1100, transformOrigin: 'right center', duration: 1.25, ease: 'power3.inOut' }, 0.22)
         .to(gate, { opacity: 0, duration: 0.45, ease: 'power1.out' }, 1.05)
         .fromTo('.hero-stagger', { y: 34, opacity: 0 }, { y: 0, opacity: 1, duration: 0.85, stagger: 0.11, ease: 'power3.out' }, 0.65);
     } else {
@@ -691,8 +691,8 @@
     gate.classList.remove('is-hidden');
     if (hasGSAP) {
       gsap.set(gate, { opacity: 1 });
-      gsap.set(['.curtain-left', '.curtain-right'], { xPercent: 0 });
-      gsap.set('.gate-center', { scale: 1, opacity: 1 });
+      gsap.set(['.curtain-left', '.curtain-right'], { xPercent: 0, rotationY: 0 });
+      gsap.set('.gate-center', { scale: 1, opacity: 1, rotationX: 0, rotationY: 0 });
       gsap.set(['.paan-leaf-left', '.paan-leaf-right'], { x: 0, rotation: 0, opacity: 1 });
       initGateIdleMotion();
     }
@@ -1065,7 +1065,12 @@
     spawnTouchSparks(e.clientX, e.clientY, 10);
   }, { passive: true });
 
+  let lastTrail = 0;
   document.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'mouse' && gateOpenState) {
+      const now = performance.now();
+      if (now - lastTrail > 55) { lastTrail = now; spawnTouchSparks(e.clientX, e.clientY, 2); }
+    }
     pointerTiltX = (e.clientX / Math.max(window.innerWidth, 1) - 0.5) * 2;
     pointerTiltY = (e.clientY / Math.max(window.innerHeight, 1) - 0.5) * 2;
   }, { passive: true });
@@ -1189,27 +1194,53 @@
     );
   }
 
-  // 3D Tilt on Wax Seal + Horizontal Swipe-to-Part on Betel Leaves
+  // Drag the card doors open (scrubbed), with pointer-driven 3D depth on the cover
+  const gateEl = document.getElementById('introGate');
   const gateZone = document.getElementById('gateInteractiveZone');
   const sealBtn = document.getElementById('openInviteBtn');
+  if (gateEl && hasGSAP) {
+    gateEl.addEventListener('pointermove', (e) => {
+      if (gateOpenState || dragStartX !== null) return;
+      const nx = e.clientX / Math.max(window.innerWidth, 1) - 0.5;
+      const ny = e.clientY / Math.max(window.innerHeight, 1) - 0.5;
+      gsap.to('.gate-center', { rotationY: nx * 10, rotationX: -ny * 8, transformPerspective: 900, duration: 0.6, ease: 'power2.out', overwrite: 'auto' });
+      gsap.to('.bokeh-aura', { x: nx * -26, y: ny * -18, duration: 0.8, ease: 'power2.out', overwrite: 'auto' });
+    }, { passive: true });
+  }
+  let dragStartX = null;
+  const DRAG_FULL = 150;
+  function setDoors(p) {
+    if (!hasGSAP) return;
+    gsap.set('.curtain-left', { rotationY: -p * 62, transformPerspective: 1100, transformOrigin: 'left center' });
+    gsap.set('.curtain-right', { rotationY: p * 62, transformPerspective: 1100, transformOrigin: 'right center' });
+  }
   if (gateZone && sealBtn) {
-    let swipeStartX = null;
     gateZone.addEventListener('pointerdown', (e) => {
-      swipeStartX = e.clientX;
+      if (gateOpenState) return;
+      dragStartX = e.clientX;
     }, { passive: true });
     gateZone.addEventListener('pointermove', (e) => {
       const rect = gateZone.getBoundingClientRect();
       const nx = (e.clientX - rect.left) / rect.width - 0.5;
       const ny = (e.clientY - rect.top) / rect.height - 0.5;
       sealBtn.style.transform = `perspective(500px) rotateY(${nx * 18}deg) rotateX(${-ny * 18}deg)`;
-      if (swipeStartX !== null && Math.abs(e.clientX - swipeStartX) > 48) {
-        swipeStartX = null;
-        openGate();
+      if (dragStartX !== null && !gateOpenState) {
+        const p = Math.min(1, Math.abs(e.clientX - dragStartX) / DRAG_FULL);
+        setDoors(p);
+        if (p >= 0.6) { dragStartX = null; openGate(); }
       }
     }, { passive: true });
-    gateZone.addEventListener('pointerup', () => { swipeStartX = null; }, { passive: true });
+    const endDrag = () => {
+      if (dragStartX === null) return;
+      dragStartX = null;
+      if (!gateOpenState && hasGSAP) {
+        gsap.to(['.curtain-left', '.curtain-right'], { rotationY: 0, duration: 0.5, ease: 'back.out(1.6)' });
+      }
+    };
+    gateZone.addEventListener('pointerup', endDrag, { passive: true });
+    gateZone.addEventListener('pointercancel', endDrag, { passive: true });
     gateZone.addEventListener('pointerleave', () => {
-      swipeStartX = null;
+      endDrag();
       sealBtn.style.transform = 'perspective(500px) rotateY(0deg) rotateX(0deg)';
     }, { passive: true });
   }

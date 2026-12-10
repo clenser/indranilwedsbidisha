@@ -943,3 +943,8 @@ body {
 @media (prefers-reduced-motion: reduce) { .cd-num.tick { animation: none; } }
 
 .date-monolith, .font-serif-en { font-variant-numeric: lining-nums; font-feature-settings: "lnum" 1; }
+
+/* Immersive 3D card cover */
+.gate-frame { perspective: 1100px; }
+.gate-center { transform-style: preserve-3d; will-change: transform; }
+.curtain-panel { backface-visibility: hidden; }
