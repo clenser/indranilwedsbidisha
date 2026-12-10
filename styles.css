@@ -767,3 +767,117 @@ body {
     max-width: 452px;
   }
 }
+
+/* Dedicated Multi-Column Desktop View */
+@media (min-width: 900px) {
+  .mobile-shell,
+  .mobile-shell::before {
+    max-width: min(1060px, 94vw);
+  }
+
+  .mobile-shell {
+    margin: 22px auto 0;
+    border-radius: 26px 26px 0 0;
+    border-top: 1px solid rgba(230, 194, 110, 0.34);
+    padding-bottom: 108px;
+  }
+
+  .side-garland-left {
+    left: max(0px, calc(50% - min(530px, 47vw)));
+  }
+
+  .side-garland-right {
+    right: max(0px, calc(50% - min(530px, 47vw)));
+  }
+
+  .petal-fab {
+    right: max(24px, calc(50% - min(506px, 45vw)));
+  }
+
+  #introGate {
+    align-items: center;
+  }
+
+  .gate-frame {
+    max-width: min(880px, 90vw);
+    height: min(760px, 90vh);
+    border-radius: 28px;
+    border: 1.5px solid rgba(230, 194, 110, 0.48);
+  }
+
+  /* Two-Column Desktop Hero Spread */
+  .hero-desktop-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 36px;
+    align-items: center;
+    text-align: center;
+    padding: 12px 16px 8px;
+  }
+
+  .hero-left-col .portrait-arch {
+    width: 330px;
+  }
+
+  .hero-left-col .hero-sunburst {
+    width: 410px;
+    height: 410px;
+  }
+
+  /* Horizontal Split Ritual & Ashirbaad Card */
+  .diya-desktop-split {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    align-items: stretch;
+  }
+
+  .diya-photo-pane {
+    height: 100%;
+    min-height: 250px;
+  }
+
+  .diya-controls-pane {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  /* Side-by-Side Wedding Schedule Cards */
+  #eventsList {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+
+  #eventsList .timeline-track {
+    display: none;
+  }
+
+  /* Side-by-Side Venue & Closing Note */
+  .venue-closing-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 20px;
+    padding: 8px 24px 0;
+    align-items: stretch;
+  }
+
+  .venue-closing-grid #sec-venue,
+  .venue-closing-grid .closing-section-desktop {
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .venue-closing-grid #sec-venue > .heritage-card {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .venue-closing-grid .closing-section-desktop {
+    padding-top: 54px;
+  }
+}
