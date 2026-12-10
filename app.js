@@ -777,8 +777,22 @@
         }
       }
     });
-    const badge = document.getElementById('langBadge');
-    if (badge) badge.textContent = lang === 'en' ? 'বাংলা' : 'EN';
+    const bnOpt = document.getElementById('langBnOpt');
+    const enOpt = document.getElementById('langEnOpt');
+    if (bnOpt && enOpt) {
+      bnOpt.style.color = lang === 'bn' ? 'var(--accent-gold-bright)' : 'var(--text-muted)';
+      bnOpt.style.opacity = lang === 'bn' ? '1' : '0.65';
+      bnOpt.style.fontWeight = lang === 'bn' ? '700' : '500';
+      enOpt.style.color = lang === 'en' ? 'var(--accent-gold-bright)' : 'var(--text-muted)';
+      enOpt.style.opacity = lang === 'en' ? '1' : '0.65';
+      enOpt.style.fontWeight = lang === 'en' ? '700' : '500';
+    }
+    ['cdDays', 'cdHours', 'cdMins', 'cdSecs'].forEach((id) => {
+      const cdEl = document.getElementById(id);
+      if (!cdEl) return;
+      cdEl.classList.toggle('font-bn', lang === 'bn');
+      cdEl.classList.toggle('font-serif-en', lang === 'en');
+    });
     const diyaLabel = document.getElementById('diyaStatusLabel');
     if (diyaLabel) diyaLabel.textContent = diyaLit ? dict.diyaLitText : dict.diyaPrompt;
     renderBlessings();
@@ -827,7 +841,7 @@
             <!-- Embossed Gold Editorial Date Monolith -->
             <div class="w-20 shrink-0 rounded-xl border flex flex-col items-center justify-center py-2.5 px-1 text-center" style="background: rgba(25, 3, 7, 0.45); border-color: var(--border-strong);">
               <span class="text-[9px] uppercase tracking-[0.16em] ${lang === 'bn' ? 'font-bn' : ''}" style="color: var(--text-muted);">${weekdayStr}</span>
-              <span class="${lang === 'bn' ? 'font-bn text-3xl' : 'font-gravitas text-3xl'} date-monolith leading-none my-1">${lang === 'bn' ? ev.dayNum.replace(/[0-9]/g, (c) => '০১২৩৪৫৬৭৮৯'[c]) : ev.dayNum}</span>
+              <span class="${lang === 'bn' ? 'font-bn text-3xl' : 'font-serif-en text-4xl'} font-bold date-monolith leading-tight my-0.5">${lang === 'bn' ? ev.dayNum.replace(/[0-9]/g, (c) => '০১২৩৪৫৬৭৮৯'[c]) : ev.dayNum}</span>
               <span class="text-[9px] font-semibold tracking-wider ${lang === 'bn' ? 'font-bn' : ''}" style="color: var(--accent-gold-bright);">${monthStr}</span>
             </div>
 
