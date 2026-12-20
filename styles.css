@@ -76,8 +76,8 @@ body {
   height: 100%;
   pointer-events: none;
   background-image:
-    repeating-linear-gradient(45deg, rgba(255, 224, 148, 0.024) 0px, rgba(255, 224, 148, 0.024) 1px, transparent 1px, transparent 8px),
-    repeating-linear-gradient(-45deg, rgba(255, 224, 148, 0.016) 0px, rgba(255, 224, 148, 0.016) 1px, transparent 1px, transparent 8px);
+    repeating-linear-gradient(45deg, rgba(255, 224, 148, 0.014) 0px, rgba(255, 224, 148, 0.014) 1px, transparent 1px, transparent 10px),
+    repeating-linear-gradient(-45deg, rgba(255, 224, 148, 0.009) 0px, rgba(255, 224, 148, 0.009) 1px, transparent 1px, transparent 10px);
   z-index: 1;
 }
 
@@ -602,19 +602,19 @@ body {
     conic-gradient(
       from 160deg at 50% 0%,
       transparent 0deg,
-      rgba(255, 224, 140, 0.13) 14deg,
+      rgba(255, 224, 140, 0.08) 14deg,
       transparent 28deg,
-      rgba(255, 210, 110, 0.1) 42deg,
+      rgba(255, 210, 110, 0.06) 42deg,
       transparent 58deg,
-      rgba(255, 224, 140, 0.11) 72deg,
+      rgba(255, 224, 140, 0.07) 72deg,
       transparent 92deg
     );
   animation: rayDrift 9s ease-in-out infinite alternate;
 }
 
 @keyframes rayDrift {
-  0% { transform: rotate(-4deg) scale(1); opacity: 0.72; }
-  100% { transform: rotate(4deg) scale(1.06); opacity: 1; }
+  0% { transform: rotate(-2deg); opacity: 0.75; }
+  100% { transform: rotate(2deg); opacity: 0.95; }
 }
 
 .gate-arch-frame {
@@ -939,7 +939,7 @@ body {
   .bottom-nav { max-width: 520px; }
   #sec-events, #sec-venue { padding-left: 24px; padding-right: 24px; }
 }
-@media (hover: hover) { .btn-gold:hover { filter: brightness(1.08); transform: translateY(-1px); } .btn-outline-gold:hover { background: rgba(250,224,148,0.16); } }
+@media (hover: hover) { .btn-gold:hover { filter: brightness(1.08); } .btn-gold:not(#openInviteBtnText):hover { transform: translateY(-1px); } .btn-outline-gold:hover { background: rgba(250,224,148,0.16); } }
 @media (prefers-reduced-motion: reduce) { .cd-num.tick { animation: none; } }
 
 .date-monolith, .font-serif-en { font-variant-numeric: lining-nums; font-feature-settings: "lnum" 1; }
@@ -948,3 +948,18 @@ body {
 .gate-frame { perspective: 1100px; }
 .gate-center { transform-style: preserve-3d; will-change: transform; }
 .curtain-panel { backface-visibility: hidden; }
+
+/* Reliable taps on Android: no double-tap delay, no grey flash, no text selection */
+#gateInteractiveZone { touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+#openInviteBtn, #openInviteBtnText {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+#openInviteBtn *, #openInviteBtnText * { pointer-events: none; }
+#webglCanvas { height: 100dvh; }
+#sparkCanvas { height: 100dvh; }
+#introGate { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
+.paan-leaf-left, .paan-leaf-right { backface-visibility: hidden; }
+@media (max-width: 640px) { .paan-leaf-left, .paan-leaf-right { filter: drop-shadow(0 6px 10px rgba(0,0,0,.35)) !important; } }

@@ -308,6 +308,7 @@
   /* ========================
      THREE.JS WEBGL 3D SCENE (LANTERNS + SACRED LIGHT RIBBON + 3D PETALS + STARDUST)
   ======================== */
+  let gateOpenState = false;
   let trigger3DPetalShower = function () {};
   let pointerTiltX = 0;
   let pointerTiltY = 0;
@@ -319,7 +320,8 @@
 
     let renderer;
     try {
-      renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
+      const isSmallScreen = window.innerWidth < 640;
+      renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: !isSmallScreen, powerPreference: 'default' });
     } catch (e) {
       return;
     }
@@ -331,7 +333,7 @@
     function resizeThree() {
       const w = window.innerWidth >= 640 ? window.innerWidth : Math.min(window.innerWidth, 440);
       const h = window.innerHeight;
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
       renderer.setSize(w, h, false);
       camera.aspect = w / Math.max(h, 1);
       camera.updateProjectionMatrix();
@@ -363,7 +365,7 @@
     const goldGlowTex = makeGlowTexture('rgba(255, 246, 200, 1)', 'rgba(251, 191, 36, 0.45)');
 
     // 1. 3D Swirling Sacred Golden Light Spiral Ribbon
-    const spiralCount = 90;
+    const spiralCount = 60;
     const spiralPos = new Float32Array(spiralCount * 3);
     for (let i = 0; i < spiralCount; i++) {
       const t = (i / spiralCount) * Math.PI * 5;
@@ -378,7 +380,7 @@
       color: 0xffe49e,
       size: 0.44,
       transparent: true,
-      opacity: 0.65,
+      opacity: 0.45,
       blending: THREE.AdditiveBlending,
       depthWrite: false
     });
@@ -399,7 +401,7 @@
       depthWrite: false
     });
 
-    for (let i = 0; i < 14; i++) {
+    for (let i = 0; i < 9; i++) {
       const group = new THREE.Group();
       const shellMat = new THREE.MeshStandardMaterial({
         color: i % 2 === 0 ? 0xff9f1c : 0xf77f00,
@@ -475,11 +477,11 @@
       petals3D.push(mesh);
     }
 
-    for (let i = 0; i < 42; i++) spawn3DPetal(false);
+    for (let i = 0; i < 22; i++) spawn3DPetal(false);
 
     trigger3DPetalShower = function (count) {
       for (let i = 0; i < count; i++) spawn3DPetal(true);
-      while (petals3D.length > 90) {
+      while (petals3D.length > 60) {
         const old = petals3D.shift();
         scene.remove(old);
         if (old.material) old.material.dispose();
@@ -487,7 +489,7 @@
     };
 
     // 4. Rising Golden Ember Field
-    const starCount = 140;
+    const starCount = 70;
     const starPos = new Float32Array(starCount * 3);
     for (let i = 0; i < starCount; i++) {
       starPos[i * 3] = (Math.random() - 0.5) * 14;
@@ -499,9 +501,9 @@
     const starMat = new THREE.PointsMaterial({
       map: goldGlowTex,
       color: 0xfae094,
-      size: 0.38,
+      size: 0.3,
       transparent: true,
-      opacity: 0.75,
+      opacity: 0.55,
       blending: THREE.AdditiveBlending,
       depthWrite: false
     });
@@ -521,8 +523,8 @@
 
       // Rotate sacred golden light spiral gently with audio energy
       sacredSpiral.rotation.y = clock * 0.22 + scrollNorm * 2.2;
-      spiralMat.size = 0.4 + energy * 0.34;
-      spiralMat.opacity = 0.48 + energy * 0.42;
+      spiralMat.size = 0.36 + energy * 0.22;
+      spiralMat.opacity = 0.32 + energy * 0.3;
 
       for (let i = 0; i < lanterns.length; i++) {
         const l = lanterns[i];
@@ -531,7 +533,7 @@
         l.position.x += Math.sin(clock + ud.phase) * ud.swayAmp;
         l.rotation.z = Math.sin(clock * 0.8 + ud.phase) * 0.08;
         ud.shellMat.emissiveIntensity = 0.75 + energy * 1.1;
-        const hScale = 1.9 + energy * 1.05;
+        const hScale = 1.6 + energy * 0.6;
         ud.halo.scale.set(hScale, hScale, 1);
         if (l.position.y > 10.5) {
           l.position.y = -10.5;
@@ -565,12 +567,18 @@
         if (posArr[i * 3 + 1] > 10) posArr[i * 3 + 1] = -10;
       }
       starGeo.attributes.position.needsUpdate = true;
-      starMat.size = 0.36 + energy * 0.32;
-      starMat.opacity = 0.6 + energy * 0.35;
+      starMat.size = 0.28 + energy * 0.2;
+      starMat.opacity = 0.42 + energy * 0.28;
 
-      renderer.render(scene, camera);
+      try {
+        renderer.render(scene, camera);
+      } catch (err) {
+        canvas.style.display = 'none';
+        return; // stop the loop if the GPU fails, never break the page
+      }
       requestAnimationFrame(renderThree);
     }
+    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); canvas.style.display = 'none'; });
     renderThree();
   }
 
@@ -660,25 +668,32 @@
     gsap.to('.paan-leaf-right', { rotation: -2.2, y: -4, duration: 2.8, repeat: -1, yoyo: true, ease: 'sine.inOut' });
   }
 
+  let gateHideTimer = null;
   function openGate() {
     if (gateOpenState) return;
     gateOpenState = true;
     const gate = document.getElementById('introGate');
-    playWeddingMusic();
-    burstCelebration();
+    try { playWeddingMusic(); } catch (err) {}
+    try { burstCelebration(); } catch (err) {}
+    // Safety net: whatever happens with animations, the gate always goes away.
+    clearTimeout(gateHideTimer);
+    gateHideTimer = setTimeout(() => {
+      if (gateOpenState) { gate.classList.add('is-hidden'); gate.style.opacity = '0'; }
+    }, 3000);
 
     if (hasGSAP) {
       gsap.killTweensOf(['.paan-leaf-left', '.paan-leaf-right', '.gate-center']);
       const tl = gsap.timeline({
         onComplete: () => gate.classList.add('is-hidden')
       });
-      tl.to('.paan-leaf-left', { x: -105, rotation: -45, opacity: 0, duration: 0.85, ease: 'back.in(1.4)' }, 0)
-        .to('.paan-leaf-right', { x: 105, rotation: 45, opacity: 0, duration: 0.85, ease: 'back.in(1.4)' }, 0)
-        .to('.gate-center', { scale: 1.08, opacity: 0, duration: 0.6, ease: 'power2.in' }, 0.12)
-        .to('.curtain-left', { rotationY: -112, transformPerspective: 1100, transformOrigin: 'left center', duration: 1.25, ease: 'power3.inOut' }, 0.22)
-        .to('.curtain-right', { rotationY: 112, transformPerspective: 1100, transformOrigin: 'right center', duration: 1.25, ease: 'power3.inOut' }, 0.22)
-        .to(gate, { opacity: 0, duration: 0.45, ease: 'power1.out' }, 1.05)
-        .fromTo('.hero-stagger', { y: 34, opacity: 0 }, { y: 0, opacity: 1, duration: 0.85, stagger: 0.11, ease: 'power3.out' }, 0.65);
+      gsap.set(['.paan-leaf-left', '.paan-leaf-right', '.curtain-left', '.curtain-right', '.gate-center'], { force3D: true });
+      tl.to('.paan-leaf-left', { x: -120, y: -10, rotation: -32, opacity: 0, duration: 1.1, ease: 'power2.inOut' }, 0)
+        .to('.paan-leaf-right', { x: 120, y: -10, rotation: 32, opacity: 0, duration: 1.1, ease: 'power2.inOut' }, 0)
+        .to('.gate-center', { scale: 1.04, opacity: 0, duration: 0.8, ease: 'sine.inOut' }, 0.15)
+        .to('.curtain-left', { rotationY: -100, transformPerspective: 1100, transformOrigin: 'left center', duration: 1.5, ease: 'power2.inOut' }, 0.3)
+        .to('.curtain-right', { rotationY: 100, transformPerspective: 1100, transformOrigin: 'right center', duration: 1.5, ease: 'power2.inOut' }, 0.3)
+        .to(gate, { opacity: 0, duration: 0.6, ease: 'sine.inOut' }, 1.25)
+        .fromTo('.hero-stagger', { y: 28, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, stagger: 0.1, ease: 'power3.out' }, 1.0);
     } else {
       gate.classList.add('is-hidden');
     }
@@ -686,9 +701,11 @@
 
   function replayGate() {
     gateOpenState = false;
+    clearTimeout(gateHideTimer);
     window.scrollTo({ top: 0, behavior: 'smooth' });
     const gate = document.getElementById('introGate');
     gate.classList.remove('is-hidden');
+    gate.style.opacity = '';
     if (hasGSAP) {
       gsap.set(gate, { opacity: 1 });
       gsap.set(['.curtain-left', '.curtain-right'], { xPercent: 0, rotationY: 0 });
@@ -987,8 +1004,34 @@
   /* ========================
      EVENT WIRING
   ======================== */
-  document.getElementById('openInviteBtn').addEventListener('click', openGate);
-  document.getElementById('openInviteBtnText').addEventListener('click', openGate);
+  // Some Android browsers (MIUI, ColorOS, in-app WebViews) drop the synthetic
+  // click on animated/transformed buttons, so also open on touchend/pointerup.
+  function bindOpen(el) {
+    if (!el) return;
+    const fire = (e) => {
+      if (gateOpenState) return;
+      if (e && e.target && e.target.closest && e.target.closest('.lang-toggle')) return;
+      if (e && e.type === 'touchend' && touchMoved) return; // a swipe, not a tap
+      if (e && e.cancelable && e.type === 'touchend') e.preventDefault();
+      openGate();
+    };
+    el.addEventListener('click', fire);
+    el.addEventListener('touchend', fire, { passive: false });
+  }
+  let touchMoved = false;
+  let touchStartPt = null;
+  const introGateEl = document.getElementById('introGate');
+  if (introGateEl) {
+    introGateEl.addEventListener('touchstart', (e) => {
+      const t = e.touches[0]; touchStartPt = { x: t.clientX, y: t.clientY }; touchMoved = false;
+    }, { passive: true });
+    introGateEl.addEventListener('touchmove', (e) => {
+      const t = e.touches[0];
+      if (touchStartPt && Math.hypot(t.clientX - touchStartPt.x, t.clientY - touchStartPt.y) > 12) touchMoved = true;
+    }, { passive: true });
+  }
+  // The whole cover is the "open" target — tap anywhere.
+  bindOpen(introGateEl);
   document.getElementById('replayIntroBtn').addEventListener('click', replayGate);
 
   document.querySelectorAll('.lang-toggle').forEach((btn) => {
@@ -1125,13 +1168,11 @@
   resizeSparkCanvas();
   window.addEventListener('resize', resizeSparkCanvas);
   animateSparks();
-  initThreeScene();
+  try { initThreeScene(); } catch (err) { const wc = document.getElementById('webglCanvas'); if (wc) wc.style.display = 'none'; }
 
   /* ========================
      LANDING COVER FIREFLIES, LOAD CHOREOGRAPHY & SWIPE-TO-PART
   ======================== */
-  let gateOpenState = false;
-
   function initGateFireflies() {
     const gc = document.getElementById('gateCanvas');
     if (!gc) return;
@@ -1146,14 +1187,14 @@
     resizeGC();
     window.addEventListener('resize', resizeGC);
 
-    const motes = Array.from({ length: 20 }, () => ({
+    const motes = Array.from({ length: 14 }, () => ({
       x: Math.random() * gc.width,
       y: Math.random() * gc.height,
       r: 0.9 + Math.random() * 1.7,
       vy: -(0.22 + Math.random() * 0.55),
       vx: (Math.random() - 0.5) * 0.35,
       phase: Math.random() * Math.PI * 2,
-      alpha: 0.28 + Math.random() * 0.42
+      alpha: 0.2 + Math.random() * 0.3
     }));
 
     function drawMotes() {
@@ -1205,17 +1246,18 @@
   }
   if (gateZone) {
     gateZone.addEventListener('click', (e) => {
-      if (e.target.closest('button')) return;
+      if (gateOpenState || e.target.closest('button')) return;
       openGate();
     });
     gateZone.addEventListener('pointerdown', (e) => {
-      if (gateOpenState || e.target.closest('button') || !e.isPrimary || e.button !== 0) return;
+      if (gateOpenState || e.pointerType === 'mouse' || e.target.closest('button') || !e.isPrimary) return;
       dragStartX = e.clientX;
-      if (gateZone.setPointerCapture) gateZone.setPointerCapture(e.pointerId);
     }, { passive: true });
     gateZone.addEventListener('pointermove', (e) => {
       if (dragStartX !== null && !gateOpenState) {
-        const p = Math.min(1, Math.abs(e.clientX - dragStartX) / DRAG_FULL);
+        const dx = Math.abs(e.clientX - dragStartX);
+        if (dx < 10) return; // ignore jitter so taps stay taps
+        const p = Math.min(1, (dx - 10) / DRAG_FULL);
         setDoors(p);
         if (p >= 0.6) { dragStartX = null; openGate(); }
       }
@@ -1232,8 +1274,7 @@
     gateZone.addEventListener('lostpointercapture', endDrag, { passive: true });
   }
 
-  initGateFireflies();
-  runGateEntrance();
-  initGateIdleMotion();
-  initScrollAnimations();
+  [initGateFireflies, runGateEntrance, initGateIdleMotion, initScrollAnimations].forEach((fn) => {
+    try { fn(); } catch (err) {}
+  });
 })();
