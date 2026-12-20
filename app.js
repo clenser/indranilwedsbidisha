@@ -1146,14 +1146,14 @@
     resizeGC();
     window.addEventListener('resize', resizeGC);
 
-    const motes = Array.from({ length: 34 }, () => ({
+    const motes = Array.from({ length: 20 }, () => ({
       x: Math.random() * gc.width,
       y: Math.random() * gc.height,
-      r: 1.3 + Math.random() * 2.6,
+      r: 0.9 + Math.random() * 1.7,
       vy: -(0.22 + Math.random() * 0.55),
       vx: (Math.random() - 0.5) * 0.35,
       phase: Math.random() * Math.PI * 2,
-      alpha: 0.35 + Math.random() * 0.55
+      alpha: 0.28 + Math.random() * 0.42
     }));
 
     function drawMotes() {
@@ -1169,7 +1169,7 @@
             m.x = Math.random() * gc.width;
           }
           const pulse = 0.55 + 0.45 * Math.sin(m.phase * 1.4);
-          const rad = m.r * (2.6 + pulse);
+          const rad = m.r * (2 + pulse);
           const grad = gctx.createRadialGradient(m.x, m.y, 0.2, m.x, m.y, rad);
           grad.addColorStop(0, 'rgba(255, 246, 200, ' + (m.alpha * pulse).toFixed(2) + ')');
           grad.addColorStop(0.5, 'rgba(251, 191, 36, ' + (m.alpha * pulse * 0.4).toFixed(2) + ')');
@@ -1194,19 +1194,8 @@
     );
   }
 
-  // Drag the card doors open (scrubbed), with pointer-driven 3D depth on the cover
-  const gateEl = document.getElementById('introGate');
+  // Drag the card doors open (scrubbed); keep the controls stationary for reliable taps.
   const gateZone = document.getElementById('gateInteractiveZone');
-  const sealBtn = document.getElementById('openInviteBtn');
-  if (gateEl && hasGSAP) {
-    gateEl.addEventListener('pointermove', (e) => {
-      if (gateOpenState || dragStartX !== null) return;
-      const nx = e.clientX / Math.max(window.innerWidth, 1) - 0.5;
-      const ny = e.clientY / Math.max(window.innerHeight, 1) - 0.5;
-      gsap.to('.gate-center', { rotationY: nx * 10, rotationX: -ny * 8, transformPerspective: 900, duration: 0.6, ease: 'power2.out', overwrite: 'auto' });
-      gsap.to('.bokeh-aura', { x: nx * -26, y: ny * -18, duration: 0.8, ease: 'power2.out', overwrite: 'auto' });
-    }, { passive: true });
-  }
   let dragStartX = null;
   const DRAG_FULL = 150;
   function setDoors(p) {
@@ -1214,16 +1203,17 @@
     gsap.set('.curtain-left', { rotationY: -p * 62, transformPerspective: 1100, transformOrigin: 'left center' });
     gsap.set('.curtain-right', { rotationY: p * 62, transformPerspective: 1100, transformOrigin: 'right center' });
   }
-  if (gateZone && sealBtn) {
+  if (gateZone) {
+    gateZone.addEventListener('click', (e) => {
+      if (e.target.closest('button')) return;
+      openGate();
+    });
     gateZone.addEventListener('pointerdown', (e) => {
-      if (gateOpenState) return;
+      if (gateOpenState || e.target.closest('button') || !e.isPrimary || e.button !== 0) return;
       dragStartX = e.clientX;
+      if (gateZone.setPointerCapture) gateZone.setPointerCapture(e.pointerId);
     }, { passive: true });
     gateZone.addEventListener('pointermove', (e) => {
-      const rect = gateZone.getBoundingClientRect();
-      const nx = (e.clientX - rect.left) / rect.width - 0.5;
-      const ny = (e.clientY - rect.top) / rect.height - 0.5;
-      sealBtn.style.transform = `perspective(500px) rotateY(${nx * 18}deg) rotateX(${-ny * 18}deg)`;
       if (dragStartX !== null && !gateOpenState) {
         const p = Math.min(1, Math.abs(e.clientX - dragStartX) / DRAG_FULL);
         setDoors(p);
@@ -1239,10 +1229,7 @@
     };
     gateZone.addEventListener('pointerup', endDrag, { passive: true });
     gateZone.addEventListener('pointercancel', endDrag, { passive: true });
-    gateZone.addEventListener('pointerleave', () => {
-      endDrag();
-      sealBtn.style.transform = 'perspective(500px) rotateY(0deg) rotateX(0deg)';
-    }, { passive: true });
+    gateZone.addEventListener('lostpointercapture', endDrag, { passive: true });
   }
 
   initGateFireflies();
