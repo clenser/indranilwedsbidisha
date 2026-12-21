@@ -5,9 +5,21 @@
   const SITE_URL = 'https://clenser.github.io/indranilwedsbidisha/';
   const WEDDING_ISO = '2027-01-26T18:00:00+05:30';
 
+  /* ===== FILL THESE IN: anything in [brackets] is a placeholder
+     and its line stays hidden on the card until the brackets are gone ===== */
+  const DETAILS = {
+    groomParents: { en: "Son of [Father's name] & [Mother's name]", bn: '[বাবার নাম] ও [মায়ের নাম]-এর পুত্র' },
+    brideParents: { en: "Daughter of [Father's name] & [Mother's name]", bn: '[বাবার নাম] ও [মায়ের নাম]-এর কন্যা' },
+    bibahoTime: { en: '[Start time]', bn: '[শুরুর সময়]' },
+    receptionTime: { en: '[Start time]', bn: '[শুরুর সময়]' }
+  };
+
+  const isFilled = (text) => !text.includes('[');
+
   const EVENTS = [
     {
       id: 'bibaho',
+      time: DETAILS.bibahoTime,
       dayNum: '26',
       monthEn: 'JAN 2027',
       monthBn: 'জানুয়ারি ২০২৭',
@@ -33,6 +45,7 @@
     },
     {
       id: 'reception',
+      time: DETAILS.receptionTime,
       dayNum: '28',
       monthEn: 'JAN 2027',
       monthBn: 'জানুয়ারি ২০২৭',
@@ -75,8 +88,10 @@
       invocation: '॥ ওঁ শ্রীশ্রী প্রজাপতয়ে নমঃ ॥',
       shubhoBibaho: 'Shubho Bibaho',
       saveTheDateBadge: 'Save The Auspicious Dates',
-      salutation: 'Sricharaneshu • Cordial Invitation',
+      salutation: 'Cordial Invitation',
       introBlessing: 'With the divine blessings of our elders and ancestors, we joyfully invite you and your family to grace the sacred union of',
+      groomParents: DETAILS.groomParents.en,
+      brideParents: DETAILS.brideParents.en,
       groomName: 'Indranil',
       brideName: 'Bidisha',
       wedsWord: '&',
@@ -103,7 +118,7 @@
       openMaps: 'Open in Google Maps',
       copyLink: 'Copy Link',
       withWarmRegards: 'With Warm Regards',
-      closingCouple: 'Indranil & Bidisha',
+      closingCouple: 'The Families of Indranil & Bidisha',
       closingNote: 'We eagerly await your gracious presence to bless this new beginning.',
       replayGate: 'Replay Shubho Drishti Opening',
       navHome: 'Invite', navEvents: 'Events', navVenue: 'Venue'
@@ -119,8 +134,10 @@
       invocation: '॥ ওঁ শ্রীশ্রী প্রজাপতয়ে নমঃ ॥',
       shubhoBibaho: 'শুভ বিবাহ আমন্ত্রণপত্র',
       saveTheDateBadge: 'শুভ দিনগুলি মনে রাখুন',
-      salutation: 'শ্রীচরণেষু / সাদর নিমন্ত্রণ',
+      salutation: 'সুধী, সাদর নিমন্ত্রণ',
       introBlessing: 'গুরুজনদের আশীর্বাদ ও ঈশ্বরের কৃপায় শুভ বিবাহ ও প্রীতিভোজ অনুষ্ঠানে আপনি সপরিবারে উপস্থিত থেকে আশীর্বাদ করবেন—এই আমাদের একান্ত অনুরোধ।',
+      groomParents: DETAILS.groomParents.bn,
+      brideParents: DETAILS.brideParents.bn,
       groomName: 'ইন্দ্রনীল',
       brideName: 'বিদিশা',
       wedsWord: 'ও',
@@ -147,7 +164,7 @@
       openMaps: 'গুগল ম্যাপে দেখুন',
       copyLink: 'লিঙ্ক কপি',
       withWarmRegards: 'বিনীত নিবেদক',
-      closingCouple: 'ইন্দ্রনীল ও বিদিশা',
+      closingCouple: 'ইন্দ্রনীল ও বিদিশার পরিবারবর্গ',
       closingNote: 'নবদম্পতিকে আশীর্বাদ করতে আপনার সপরিবার উপস্থিতি একান্ত কাম্য।',
       replayGate: 'শুভদৃষ্টি পর্দা আবার দেখুন',
       navHome: 'আমন্ত্রণ', navEvents: 'অনুষ্ঠান', navVenue: 'স্থান'
@@ -341,11 +358,11 @@
     resizeThree();
     window.addEventListener('resize', resizeThree);
 
-    scene.add(new THREE.AmbientLight(0xffe7b8, 0.9));
-    const keyLight = new THREE.PointLight(0xffb703, 2.2, 48);
+    scene.add(new THREE.AmbientLight(0xffe7b8, 0.5));
+    const keyLight = new THREE.PointLight(0xffdca8, 0.5, 48);
     keyLight.position.set(4, 6, 12);
     scene.add(keyLight);
-    const rimLight = new THREE.PointLight(0xd92638, 1.5, 42);
+    const rimLight = new THREE.PointLight(0xd92638, 0.35, 42);
     rimLight.position.set(-5, -4, 8);
     scene.add(rimLight);
 
@@ -389,6 +406,11 @@
 
     // 2. 3D Glowing Sky Lanterns (Akash Prodeep) with Golden Rim Rings
     const lanterns = [];
+    // Keep lanterns near the left/right edges so they never sit behind the text.
+    function lanternX(z, side) {
+      const halfW = Math.tan((camera.fov * Math.PI) / 360) * (camera.position.z - z) * camera.aspect;
+      return side * halfW * (0.88 + Math.random() * 0.1);
+    }
     const lanternGeo = new THREE.CylinderGeometry(0.35, 0.22, 0.72, 14, 1, false);
     const rimGeo = new THREE.TorusGeometry(0.22, 0.025, 6, 16);
     const coreGeo = new THREE.SphereGeometry(0.12, 8, 8);
@@ -396,40 +418,39 @@
       map: goldGlowTex,
       color: 0xffd166,
       transparent: true,
-      opacity: 0.55,
+      opacity: 0.22,
       blending: THREE.AdditiveBlending,
       depthWrite: false
     });
 
     for (let i = 0; i < 9; i++) {
       const group = new THREE.Group();
-      const shellMat = new THREE.MeshStandardMaterial({
-        color: i % 2 === 0 ? 0xff9f1c : 0xf77f00,
-        emissive: 0xe85d04,
-        emissiveIntensity: 0.8,
-        roughness: 0.45,
+      const shellMat = new THREE.MeshBasicMaterial({
+        color: i % 2 === 0 ? 0xc9752a : 0xb8601f,
         transparent: true,
-        opacity: 0.76
+        opacity: 0.42
       });
       const shell = new THREE.Mesh(lanternGeo, shellMat);
-      const rim = new THREE.Mesh(rimGeo, new THREE.MeshBasicMaterial({ color: 0xfae094 }));
+      const rim = new THREE.Mesh(rimGeo, new THREE.MeshBasicMaterial({ color: 0xd4a644, transparent: true, opacity: 0.6 }));
       rim.rotation.x = Math.PI / 2;
       rim.position.y = -0.35;
-      const core = new THREE.Mesh(coreGeo, new THREE.MeshBasicMaterial({ color: 0xfff8d6 }));
+      const core = new THREE.Mesh(coreGeo, new THREE.MeshBasicMaterial({ color: 0xf3c987, transparent: true, opacity: 0.6 }));
       core.position.y = -0.2;
       const halo = new THREE.Sprite(spriteMatBase.clone());
       halo.scale.set(2.0, 2.0, 1);
       halo.position.y = -0.1;
 
       group.add(shell, rim, core, halo);
-      const depth = -12 + Math.random() * 14;
-      group.position.set((Math.random() - 0.5) * 11, (Math.random() - 0.5) * 18, depth);
-      const sc = 0.52 + Math.random() * 0.55;
+      const depth = -12 + Math.random() * 10;
+      const side = i % 2 === 0 ? -1 : 1;
+      group.position.set(lanternX(depth, side), (Math.random() - 0.5) * 18, depth);
+      const sc = 0.4 + Math.random() * 0.3;
       group.scale.setScalar(sc);
       group.userData = {
         speedY: 0.009 + Math.random() * 0.013,
         phase: Math.random() * Math.PI * 2,
         swayAmp: 0.004 + Math.random() * 0.006,
+        side: side,
         shellMat: shellMat,
         halo: halo
       };
@@ -459,7 +480,7 @@
       mesh.position.set(
         (Math.random() - 0.5) * 11,
         fromTop ? (9 + Math.random() * 6) : ((Math.random() - 0.5) * 18),
-        -3 + Math.random() * 11
+        -5 + Math.random() * 8
       );
       mesh.rotation.set(Math.random() * 6, Math.random() * 6, Math.random() * 6);
       const sc = 0.72 + Math.random() * 0.85;
@@ -532,12 +553,12 @@
         l.position.y += ud.speedY + energy * 0.009;
         l.position.x += Math.sin(clock + ud.phase) * ud.swayAmp;
         l.rotation.z = Math.sin(clock * 0.8 + ud.phase) * 0.08;
-        ud.shellMat.emissiveIntensity = 0.75 + energy * 1.1;
+        ud.shellMat.opacity = 0.4 + energy * 0.2;
         const hScale = 1.6 + energy * 0.6;
         ud.halo.scale.set(hScale, hScale, 1);
         if (l.position.y > 10.5) {
           l.position.y = -10.5;
-          l.position.x = (Math.random() - 0.5) * 11;
+          l.position.x = lanternX(l.position.z, ud.side);
         }
       }
 
@@ -777,20 +798,21 @@
   ======================== */
   function renderLanguage() {
     const dict = I18N[lang];
-    const gravitasKeys = new Set(['groomName', 'brideName', 'ritualHeading', 'eventsTitle', 'venueTitle', 'venueCardHeading', 'closingCouple']);
+    const displayKeys = new Set(['groomName', 'brideName', 'ritualHeading', 'eventsTitle', 'venueTitle', 'venueCardHeading', 'closingCouple']);
     document.querySelectorAll('[data-i18n]').forEach((el) => {
       const key = el.getAttribute('data-i18n');
       if (dict[key]) {
         el.textContent = dict[key];
+        if (key === 'groomParents' || key === 'brideParents') el.style.display = isFilled(dict[key]) ? '' : 'none';
         if (lang === 'bn') {
           el.classList.add('font-bn');
-          el.classList.remove('font-gravitas');
+          el.classList.remove('font-display');
         } else {
           if (key !== 'invocation' && key !== 'salutation' && key !== 'bnMonthLine') {
             el.classList.remove('font-bn');
           }
-          if (gravitasKeys.has(key)) {
-            el.classList.add('font-gravitas');
+          if (displayKeys.has(key)) {
+            el.classList.add('font-display');
           }
         }
       }
@@ -856,17 +878,18 @@
           <div class="glare-layer"></div>
           <div class="relative z-10 flex items-stretch gap-3.5">
             <!-- Embossed Gold Editorial Date Monolith -->
-            <div class="w-20 shrink-0 rounded-xl border flex flex-col items-center justify-center py-2.5 px-1 text-center" style="background: rgba(25, 3, 7, 0.45); border-color: var(--border-strong);">
-              <span class="text-[9px] uppercase tracking-[0.16em] ${lang === 'bn' ? 'font-bn' : ''}" style="color: var(--text-muted);">${weekdayStr}</span>
+            <div class="w-24 shrink-0 rounded-xl border flex flex-col items-center justify-center py-2.5 px-1 text-center" style="background: rgba(25, 3, 7, 0.45); border-color: var(--border-strong);">
+              <span class="text-xs uppercase tracking-wide ${lang === 'bn' ? 'font-bn' : ''}" style="color: var(--text-muted);">${weekdayStr}</span>
               <span class="${lang === 'bn' ? 'font-bn text-3xl' : 'font-serif-en text-4xl'} font-bold date-monolith leading-tight my-0.5">${lang === 'bn' ? ev.dayNum.replace(/[0-9]/g, (c) => '০১২৩৪৫৬৭৮৯'[c]) : ev.dayNum}</span>
-              <span class="text-[9px] font-semibold tracking-wider ${lang === 'bn' ? 'font-bn' : ''}" style="color: var(--accent-gold-bright);">${monthStr}</span>
+              <span class="text-xs font-semibold tracking-wider ${lang === 'bn' ? 'font-bn' : ''}" style="color: var(--accent-gold-bright);">${monthStr}</span>
             </div>
 
             <div class="min-w-0 flex-1 py-0.5">
-              <h4 class="${lang === 'bn' ? 'font-bn text-2xl font-bold' : 'font-gravitas text-xl'} leading-tight" style="color: var(--text-primary);">${title}</h4>
-              <p class="text-xs opacity-85 mt-0.5 ${lang === 'bn' ? '' : 'font-bn'}" style="color: var(--accent-gold);">${subtitle}</p>
-              <p class="text-xs mt-2 leading-relaxed ${lang === 'bn' ? 'font-bn' : ''}" style="color: var(--text-secondary);">${desc}</p>
-              <button type="button" class="mt-2.5 inline-flex items-center gap-1 text-[11px] font-semibold cursor-pointer ${lang === 'bn' ? 'font-bn' : ''}" style="color: var(--accent-gold-bright);" data-event-toggle="${ev.id}" aria-expanded="false">
+              <h4 class="${lang === 'bn' ? 'font-bn text-2xl font-bold' : 'font-display text-2xl'} leading-tight" style="color: var(--text-primary);">${title}</h4>
+              <p class="text-sm opacity-85 mt-0.5 ${lang === 'bn' ? '' : 'font-bn'}" style="color: var(--accent-gold);">${subtitle}</p>
+              ${isFilled(ev.time[lang]) ? `<p class="text-sm font-semibold mt-1.5 ${lang === 'bn' ? 'font-bn' : ''}" style="color: var(--accent-gold-bright);">${lang === 'bn' ? 'সময়' : 'Time'}: ${ev.time[lang]}</p>` : ''}
+              <p class="text-sm mt-2 leading-relaxed ${lang === 'bn' ? 'font-bn' : ''}" style="color: var(--text-secondary);">${desc}</p>
+              <button type="button" class="mt-2.5 inline-flex items-center gap-1 text-xs font-semibold cursor-pointer ${lang === 'bn' ? 'font-bn' : ''}" style="color: var(--accent-gold-bright);" data-event-toggle="${ev.id}" aria-expanded="false">
                 <span>${dict.ritualsToggle}</span>
                 <svg class="w-3.5 h-3.5 event-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
               </button>
@@ -876,7 +899,7 @@
 
           <div class="event-rituals relative z-10" id="rituals-${ev.id}">
             <div class="event-rituals-inner">
-              <ul class="mt-3 pt-3 border-t space-y-1.5 text-xs ${lang === 'bn' ? 'font-bn' : ''}" style="border-color: var(--border-gold); color: var(--text-secondary);">
+              <ul class="mt-3 pt-3 border-t space-y-1.5 text-sm ${lang === 'bn' ? 'font-bn' : ''}" style="border-color: var(--border-gold); color: var(--text-secondary);">
                 ${rituals.map((r) => `<li class="flex items-start gap-2"><span style="color: var(--accent-gold-bright);">✦</span><span>${r}</span></li>`).join('')}
               </ul>
             </div>
@@ -1174,7 +1197,10 @@
   resizeSparkCanvas();
   window.addEventListener('resize', resizeSparkCanvas);
   animateSparks();
-  try { initThreeScene(); } catch (err) { const wc = document.getElementById('webglCanvas'); if (wc) wc.style.display = 'none'; }
+  // three.js is a deferred script placed after this one; DOMContentLoaded fires once it has loaded.
+  document.addEventListener('DOMContentLoaded', () => {
+    try { initThreeScene(); } catch (err) { const wc = document.getElementById('webglCanvas'); if (wc) wc.style.display = 'none'; }
+  });
 
   /* ========================
      LANDING COVER FIREFLIES, LOAD CHOREOGRAPHY & SWIPE-TO-PART

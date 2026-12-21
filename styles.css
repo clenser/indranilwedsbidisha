@@ -35,13 +35,13 @@ body {
 }
 
 .font-serif-en {
-  font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+  font-family: 'Cormorant Garamond', Georgia, serif;
 }
 
-.font-gravitas {
-  font-family: 'Gravitas One', 'Playfair Display', Georgia, serif;
-  font-weight: 400;
-  letter-spacing: 0.02em;
+.font-display {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 700;
+  letter-spacing: 0.01em;
 }
 
 .font-bn {
@@ -639,6 +639,7 @@ body {
 }
 
 .gate-bell {
+  transform-box: fill-box;
   transform-origin: top center;
   animation: bellSwing 3.2s ease-in-out infinite alternate;
 }
@@ -661,7 +662,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 11px;
+  font-size: 13px;
   color: rgba(238, 216, 180, 0.78);
   letter-spacing: 0.06em;
 }
@@ -908,7 +909,7 @@ body {
 .cd-label { min-height: 1.1rem; line-height: 1.1rem; white-space: nowrap; }
 
 /* Gate language toggle */
-.gate-lang-btn { position: absolute; top: 62px; right: 22px; z-index: 8; }
+.gate-lang-btn { background: #4a0a16; position: absolute; top: 62px; right: 22px; z-index: 8; }
 
 /* Scroll progress */
 #scrollProgress {
@@ -921,7 +922,7 @@ body {
 /* Event card extras */
 .event-cal-btn {
   display: inline-flex; align-items: center; gap: 4px;
-  font-size: 11px; font-weight: 600; cursor: pointer;
+  font-size: 13px; font-weight: 600; cursor: pointer;
   padding: 4px 10px; border-radius: 999px;
   border: 1px solid var(--border-gold); color: var(--accent-gold-bright);
   background: rgba(253,246,233,0.05); transition: all .2s ease;
@@ -930,7 +931,7 @@ body {
 
 /* Desktop polish */
 @media (min-width: 900px) {
-  .gate-lang-btn { top: 28px; right: 32px; }
+  .gate-lang-btn { top: 66px; right: 64px; }
   .mobile-shell { font-size: 1.05rem; }
   .heritage-card { transition: transform .25s ease, box-shadow .25s ease, border-color .3s ease; }
   .heritage-card:hover { border-color: var(--accent-gold-bright); }
@@ -963,3 +964,19 @@ body {
 #introGate { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
 .paan-leaf-left, .paan-leaf-right { backface-visibility: hidden; }
 @media (max-width: 640px) { .paan-leaf-left, .paan-leaf-right { filter: drop-shadow(0 6px 10px rgba(0,0,0,.35)) !important; } }
+
+/* Bengali conjuncts and the headline stroke break apart when letter-spaced */
+.font-bn, html[lang="bn"] [data-i18n] { letter-spacing: 0 !important; }
+
+.hero-name.font-display { font-size: 3.75rem; line-height: 1.05; }
+
+/* Garlands repeat on wide screens rather than stretching */
+.gate-toran, .toran-row { display: flex; }
+.toran-row { height: 44px; }
+.gate-toran > svg, .toran-row > svg { flex: 1 1 0; min-width: 0; height: 100%; }
+.toran-extra { display: none; }
+@media (min-width: 900px) { .toran-extra { display: block; } }
+
+/* Smallest phones: drop the button icons so the labels fit on one line */
+#saveCalendarBtn svg, #shareWhatsAppBtn svg { flex-shrink: 0; }
+@media (max-width: 379px) { #saveCalendarBtn svg, #shareWhatsAppBtn svg { display: none; } }
