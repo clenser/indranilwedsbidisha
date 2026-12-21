@@ -939,8 +939,11 @@
      ICS CALENDAR & WHATSAPP SHARE
   ======================== */
   function downloadICS(only) {
+    const stamp = 'DTSTAMP:' + new Date().toISOString().replace(/[-:]|\.\d{3}/g, '');
     const ev1 = [
       'BEGIN:VEVENT',
+      'UID:bibaho-20270126@indranilwedsbidisha',
+      stamp,
       'DTSTART;VALUE=DATE:20270126',
       'DTEND;VALUE=DATE:20270127',
       'SUMMARY:Shubho Bibaho: Indranil & Bidisha',
@@ -950,6 +953,8 @@
     ];
     const ev2 = [
       'BEGIN:VEVENT',
+      'UID:reception-20270128@indranilwedsbidisha',
+      stamp,
       'DTSTART;VALUE=DATE:20270128',
       'DTEND;VALUE=DATE:20270129',
       'SUMMARY:Wedding Reception (Bou Bhaat): Indranil & Bidisha',
@@ -976,7 +981,8 @@
   }
 
   function copyWhatsAppInvite() {
-    const shareUrl = window.location.href.startsWith('http') ? window.location.href : SITE_URL;
+    // Always share the clean link: no #section or tracking parameters.
+    const shareUrl = SITE_URL;
     const msg =
       '॥ ওঁ শ্রীশ্রী প্রজাপতয়ে নমঃ ॥\n' +
       '✨ শুভ বিবাহ — Shubho Bibaho Invitation ✨\n\n' +
@@ -991,9 +997,9 @@
     if (navigator.share) {
       navigator.share({
         title: 'Shubho Bibaho — Indranil & Bidisha',
-        text: msg,
-        url: shareUrl
-      }).catch(() => {
+        text: msg // already contains the card link; passing url too would show it twice
+      }).catch((err) => {
+        if (err && err.name === 'AbortError') return; // guest closed the share sheet
         copyText(msg, lang === 'bn' ? 'হোয়াটসঅ্যাপ আমন্ত্রণ কপি হয়েছে!' : 'WhatsApp invite copied!');
       });
       return;
